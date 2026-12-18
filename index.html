@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUAGONBOT — Launching Roblox</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: #0b0b0f;
+            color: #ffffff;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 2px;
+            background-color: #1f1f29;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 100%;
+            background-color: #8b5cf6;
+            transition: width 1s linear;
+        }
+
+        .action-btn {
+            background-color: #8b5cf6;
+            color: #ffffff;
+            border: 1px solid #8b5cf6;
+            padding: 10px 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .action-btn:hover {
+            background-color: #7c3aed;
+            border-color: #7c3aed;
+        }
+
+        .hairline {
+            border-color: #1f1f29;
+        }
+
+        .muted {
+            color: #9a9aa6;
+        }
+
+        .accent {
+            color: #8b5cf6;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-[#0b0b0f] text-white">
+
+    <header class="w-full max-w-2xl mx-auto px-6 pt-10 pb-4">
+        <div class="text-base font-extrabold tracking-wider uppercase select-none">
+            LUAGON<span class="accent">BOT</span>
+        </div>
+    </header>
+
+    <main class="flex-1 flex items-center justify-center w-full px-6 py-10">
+        <div class="w-full max-w-2xl">
+
+            <div id="error-view" class="hidden border-t border-b hairline py-12">
+                <div class="text-6xl font-bold tracking-tight text-white mb-3">404</div>
+                <h1 class="text-xl font-semibold text-white mb-2">Not Found</h1>
+                <p class="text-sm muted">
+                    Missing required parameters: placeId and gameInstanceId.
+                </p>
+            </div>
+
+            <div id="launcher-view" class="hidden">
+                <div class="mb-8">
+                    <h1 id="main-heading" class="text-2xl sm:text-3xl font-bold tracking-tight text-white mb-2">
+                        Launching Roblox...
+                    </h1>
+                    <p id="main-subheading" class="text-sm muted">
+                        Starting in <span id="countdown-inline" class="text-white font-medium tabular-nums">5</span>s. Please wait for the application to open.
+                    </p>
+                </div>
+
+                <div class="bg-[#111118] border hairline p-6 sm:p-8">
+
+                    <div id="loading-state">
+                        <div class="flex items-center justify-between text-xs mb-3">
+                            <span class="muted">Redirecting to Roblox client</span>
+                            <span id="countdown-label" class="accent font-semibold tabular-nums">5s</span>
+                        </div>
+                        <div class="progress-track">
+                            <div id="progress-fill" class="progress-fill"></div>
+                        </div>
+                    </div>
+
+                    <div id="success-state" class="hidden">
+                        <h2 class="text-lg font-semibold text-white mb-2">
+                            Roblox has been launched!
+                        </h2>
+                        <p class="text-sm muted leading-relaxed mb-6">
+                            (If it didn't open, download the app from the
+                            <a href="https://www.roblox.com/download" target="_blank" rel="noopener noreferrer" class="accent hover:underline underline-offset-4">Roblox website</a>,
+                            then try again.)
+                        </p>
+                        <button id="retry-btn" type="button" class="action-btn">
+                            Try again
+                        </button>
+                    </div>
+
+                    <div class="mt-8 border-t hairline text-sm">
+                        <div class="py-3.5 border-b hairline flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                            <span class="font-medium text-white">Place ID</span>
+                            <span id="info-place-id" class="muted font-mono text-xs sm:text-sm break-all">—</span>
+                        </div>
+                        <div class="py-3.5 border-b hairline flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                            <span class="font-medium text-white">Instance ID</span>
+                            <span id="info-instance-id" class="muted font-mono text-xs sm:text-sm break-all">—</span>
+                        </div>
+                        <div class="pt-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                            <span class="font-medium text-white">Status</span>
+                            <span id="info-status" class="accent text-xs sm:text-sm font-medium">Launching Roblox...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="w-full max-w-2xl mx-auto px-6 pb-10 pt-4">
+        <div class="border-t hairline pt-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs muted">
+            <span class="font-bold tracking-wider uppercase text-white">
+                LUAGON<span class="accent">BOT</span>
+            </span>
+            <span>Not affiliated with Roblox Corporation. &copy; Luagon Bot 2026.</span>
+        </div>
+    </footer>
+
+    <iframe id="launcher-frame" class="hidden" title="Roblox Launcher"></iframe>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const params = new URLSearchParams(window.location.search);
+            const placeId = (params.get('placeId') || '').trim();
+            const gameInstanceId = (params.get('gameInstanceId') || '').trim();
+
+            const errorView = document.getElementById('error-view');
+            const launcherView = document.getElementById('launcher-view');
+
+            if (!placeId || !gameInstanceId) {
+                errorView.classList.remove('hidden');
+                document.title = '404 — Not Found';
+                return;
+            }
+
+            launcherView.classList.remove('hidden');
+
+            const mainHeading = document.getElementById('main-heading');
+            const mainSubheading = document.getElementById('main-subheading');
+            const loadingState = document.getElementById('loading-state');
+            const successState = document.getElementById('success-state');
+            const countdownInline = document.getElementById('countdown-inline');
+            const countdownLabel = document.getElementById('countdown-label');
+            const progressFill = document.getElementById('progress-fill');
+            const infoPlaceId = document.getElementById('info-place-id');
+            const infoInstanceId = document.getElementById('info-instance-id');
+            const infoStatus = document.getElementById('info-status');
+            const retryBtn = document.getElementById('retry-btn');
+            const launcherFrame = document.getElementById('launcher-frame');
+
+            infoPlaceId.textContent = placeId;
+            infoInstanceId.textContent = gameInstanceId;
+
+            const deepLink = 'roblox://experiences/start?placeId=' +
+                encodeURIComponent(placeId) +
+                '&gameInstanceId=' +
+                encodeURIComponent(gameInstanceId);
+
+            const TOTAL_SECONDS = 5;
+            let timerId = null;
+            let remaining = TOTAL_SECONDS;
+
+            function triggerDeepLink() {
+                try {
+                    launcherFrame.src = deepLink;
+                } catch (err) {
+                    try {
+                        window.location.href = deepLink;
+                    } catch (fallbackErr) {
+                        void fallbackErr;
+                    }
+                }
+            }
+
+            function renderCountdown(seconds) {
+                countdownInline.textContent = seconds;
+                countdownLabel.textContent = seconds + 's';
+                progressFill.style.width = ((seconds / TOTAL_SECONDS) * 100) + '%';
+            }
+
+            function showSuccess() {
+                loadingState.classList.add('hidden');
+                successState.classList.remove('hidden');
+                mainHeading.textContent = 'Done';
+                mainSubheading.textContent = 'The launch request has been sent.';
+                infoStatus.textContent = 'Roblox has been launched!';
+                infoStatus.classList.remove('accent');
+                infoStatus.classList.add('text-white');
+            }
+
+            function startSequence() {
+                if (timerId !== null) {
+                    clearInterval(timerId);
+                    timerId = null;
+                }
+
+                successState.classList.add('hidden');
+                loadingState.classList.remove('hidden');
+                mainHeading.textContent = 'Launching Roblox...';
+                mainSubheading.innerHTML = 'Starting in <span id="countdown-inline" class="text-white font-medium tabular-nums">' + TOTAL_SECONDS + '</span>s. Please wait for the application to open.';
+                infoStatus.textContent = 'Launching Roblox...';
+                infoStatus.classList.add('accent');
+                infoStatus.classList.remove('text-white');
+
+                remaining = TOTAL_SECONDS;
+                const activeInline = document.getElementById('countdown-inline');
+                activeInline.textContent = remaining;
+                countdownLabel.textContent = remaining + 's';
+                progressFill.style.transition = 'none';
+                progressFill.style.width = '100%';
+                void progressFill.offsetWidth;
+                progressFill.style.transition = 'width 1s linear';
+
+                triggerDeepLink();
+
+                timerId = setInterval(function () {
+                    remaining -= 1;
+                    if (remaining <= 0) {
+                        clearInterval(timerId);
+                        timerId = null;
+                        activeInline.textContent = '0';
+                        countdownLabel.textContent = '0s';
+                        progressFill.style.width = '0%';
+                        setTimeout(showSuccess, 250);
+                    } else {
+                        activeInline.textContent = remaining;
+                        countdownLabel.textContent = remaining + 's';
+                        progressFill.style.width = ((remaining / TOTAL_SECONDS) * 100) + '%';
+                    }
+                }, 1000);
+            }
+
+            retryBtn.addEventListener('click', startSequence);
+
+            window.addEventListener('DOMContentLoaded', startSequence);
+        })();
+    </script>
+</body>
+</html>
