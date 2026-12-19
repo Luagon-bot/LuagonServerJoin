@@ -88,10 +88,15 @@
     <main class="flex-1 flex items-center justify-center w-full px-6 py-10">
         <div class="w-full max-w-2xl">
 
+            <div id="checking-view" class="hidden border-t border-b hairline py-12">
+                <div class="text-xl font-semibold text-white mb-2">Checking game...</div>
+                <p class="text-sm muted">Verifying Place ID with Roblox.</p>
+            </div>
+
             <div id="error-view" class="hidden border-t border-b hairline py-12">
                 <div class="text-6xl font-bold tracking-tight text-white mb-3">404</div>
                 <h1 class="text-xl font-semibold text-white mb-2">Not Found</h1>
-                <p class="text-sm muted">
+                <p id="error-message" class="text-sm muted">
                     Missing required parameters: placeId and gameInstanceId.
                 </p>
             </div>
@@ -171,22 +176,33 @@
             const placeId = (params.get('placeId') || '').trim();
             const gameInstanceId = (params.get('gameInstanceId') || '').trim();
 
+            const checkingView = document.getElementById('checking-view');
             const errorView = document.getElementById('error-view');
+            const errorMessage = document.getElementById('error-message');
             const launcherView = document.getElementById('launcher-view');
 
-            if (!placeId || !gameInstanceId) {
+            function showError(msg) {
+                checkingView.classList.add('hidden');
+                launcherView.classList.add('hidden');
+                errorMessage.textContent = msg;
                 errorView.classList.remove('hidden');
                 document.title = '404 — Not Found';
+            }
+
+            if (!placeId || !gameInstanceId) {
+                showError('Missing required parameters: placeId and gameInstanceId.');
                 return;
             }
 
-            launcherView.classList.remove('hidden');
+            if (!/^\d+$/.test(placeId)) {
+                showError('Game not found.');
+                return;
+            }
 
             const mainHeading = document.getElementById('main-heading');
             const mainSubheading = document.getElementById('main-subheading');
             const loadingState = document.getElementById('loading-state');
             const successState = document.getElementById('success-state');
-            const countdownInline = document.getElementById('countdown-inline');
             const countdownLabel = document.getElementById('countdown-label');
             const progressFill = document.getElementById('progress-fill');
             const infoPlaceId = document.getElementById('info-place-id');
@@ -226,12 +242,6 @@
                 }
             }
 
-            function renderCountdown(seconds) {
-                countdownInline.textContent = seconds;
-                countdownLabel.textContent = seconds + 's';
-                progressFill.style.width = ((seconds / TOTAL_SECONDS) * 100) + '%';
-            }
-
             function showSuccess() {
                 loadingState.classList.add('hidden');
                 successState.classList.remove('hidden');
@@ -247,6 +257,10 @@
                     clearInterval(timerId);
                     timerId = null;
                 }
+
+                checkingView.classList.add('hidden');
+                errorView.classList.add('hidden');
+                launcherView.classList.remove('hidden');
 
                 successState.classList.add('hidden');
                 loadingState.classList.remove('hidden');
@@ -284,9 +298,28 @@
                 }, 1000);
             }
 
+            async function verifyAndLaunch() {
+                checkingView.classList.remove('hidden');
+                try {
+                    const res = await fetch('https://apis.roproxy.com/universes/v1/places/' + encodeURIComponent(placeId) + '/universe');
+                    if (!res.ok) {
+                        showError('Game not found.');
+                        return;
+                    }
+                    const data = await res.json();
+                    if (!data || !data.universeId) {
+                        showError('Game not found.');
+                        return;
+                    }
+                    startSequence();
+                } catch (err) {
+                    showError('Game not found.');
+                }
+            }
+
             retryBtn.addEventListener('click', startSequence);
 
-            window.addEventListener('DOMContentLoaded', startSequence);
+            window.addEventListener('DOMContentLoaded', verifyAndLaunch);
         })();
     </script>
 </body>
